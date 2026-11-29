@@ -136,13 +136,6 @@ python -m pip install -r requirements.in
 molecule test
 ```
 
-| Ansible | ansible-core | Python |
-| --- | --- | --- |
-| 12 | 2.19 | 3.12, 3.13 |
-| 13 | 2.20 | 3.12, 3.13, 3.14 |
-| 14 | 2.21 | 3.12, 3.13, 3.14 |
-| 15 | 2.22 | 3.13, 3.14, 3.15 |
-
  To select Ubuntu locally, run
 `MOLECULE_OS=ubuntu2404 molecule test`.
 
