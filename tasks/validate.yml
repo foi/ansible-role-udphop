@@ -1,0 +1,21 @@
+# code: language=ansible
+# vim: set filetype=yaml.ansible :
+---
+- name: Check platform and configuration format
+  ansible.builtin.assert:
+    that:
+      - ansible_facts['system'] == 'Linux'
+      - ansible_facts['service_mgr'] == 'systemd'
+      - udphop_configs is mapping
+    fail_msg: This role requires Linux/systemd and a mapping of names to udphop configuration dictionaries.
+
+- name: Check config names and contents
+  ansible.builtin.assert:
+    that:
+      - item.key is string
+      - item.key is match('^[A-Za-z0-9][A-Za-z0-9_.-]*$')
+      - not item.key.endswith('.conf')
+      - item.value is mapping
+      - item.value | length > 0
+    fail_msg: Configs must be nonempty dictionaries and use safe basenames without paths or a .conf extension.
+  loop: "{{ udphop_configs | dict2items }}"

@@ -1,0 +1,16 @@
+[Unit]
+Description=udphop instance %i
+Documentation=https://github.com/cnbatch/udphop
+{% for k, v in (udphop_default_unit_options | combine(udphop_unit_options | default({}))).items() %}
+{{ k }}={{ v }}
+{% endfor %}
+
+[Service]
+Type=simple
+ExecStart="{{ udphop_binary_path }}" "{{ udphop_config_path }}/%i.conf"
+{% for k, v in (udphop_default_service_options | combine(udphop_service_options | default({}))).items() %}
+{{ k }}={{ v }}
+{% endfor %}
+
+[Install]
+WantedBy=multi-user.target

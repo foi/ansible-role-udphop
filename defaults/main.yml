@@ -1,0 +1,46 @@
+# code: language=ansible
+# vim: set filetype=yaml.ansible :
+---
+udphop_version: '1.1.8'
+udphop_architecture: "{{ {'x86_64': 'x64', 'aarch64': 'arm64'}.get(ansible_facts['architecture'], ansible_facts['architecture']) }}"
+udphop_install_url: "https://github.com/cnbatch/udphop/releases/download/v{{ udphop_version }}/udphop-linux-musl-{{ udphop_architecture }}.tar.bz2"
+udphop_release_checksums:
+  '1.1.8':
+    x64: sha256:dacbeebc7eb56f95652da872a21d45aeebe1758cf551bb9338e5968a4e144339
+    arm64: sha256:477b691c25c65a6adb3cbbb05c1c4240bbcd527d3bcd3238aa2db1decaadd8af
+udphop_install_checksum: "{{ udphop_release_checksums.get(udphop_version, {}).get(udphop_architecture, '') }}"
+udphop_cache_path: /var/cache/udphop
+udphop_archive_path: "{{ udphop_cache_path }}/udphop-{{ udphop_version }}-{{ udphop_architecture }}.tar.bz2"
+udphop_extract_path: "{{ udphop_cache_path }}/{{ udphop_version }}-{{ udphop_architecture }}"
+udphop_binary_path: /usr/local/bin/udphop
+udphop_config_path: /etc/udphop
+udphop_configs: {}
+udphop_user: udphop
+udphop_group: "{{ udphop_user }}"
+udphop_default_unit_options:
+  Wants: network-online.target
+  After: network-online.target
+  StartLimitBurst: 30
+  StartLimitIntervalSec: 30
+udphop_default_service_options:
+  User: "{{ udphop_user }}"
+  Group: "{{ udphop_group }}"
+  Restart: always
+  RestartSec: 10
+  TimeoutStopSec: 5s
+  LimitNOFILE: 1048576
+  ProtectSystem: strict
+  ProtectHome: true
+  PrivateTmp: true
+  PrivateDevices: true
+  ProtectKernelTunables: true
+  ProtectKernelModules: true
+  ProtectKernelLogs: true
+  ProtectControlGroups: true
+  MemoryDenyWriteExecute: true
+  LockPersonality: true
+  RestrictRealtime: true
+  ProtectClock: true
+  NoNewPrivileges: true
+  StateDirectory: udphop/%i
+  WorkingDirectory: /var/lib/udphop/%i

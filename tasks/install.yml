@@ -1,0 +1,61 @@
+# code: language=ansible
+# vim: set filetype=yaml.ansible :
+---
+- name: Create udphop group
+  ansible.builtin.group:
+    name: "{{ udphop_group }}"
+    system: true
+
+- name: Create udphop user
+  ansible.builtin.user:
+    name: "{{ udphop_user }}"
+    group: "{{ udphop_group }}"
+    shell: /usr/sbin/nologin
+    system: true
+    create_home: false
+
+- name: Install archive utilities
+  ansible.builtin.package:
+    name: [tar, bzip2]
+    state: present
+
+- name: Create release directories
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    owner: root
+    group: root
+    mode: '0755'
+  loop:
+    - "{{ udphop_cache_path }}"
+    - "{{ udphop_extract_path }}"
+    - "{{ udphop_binary_path | dirname }}"
+
+- name: Download release
+  ansible.builtin.get_url:
+    url: "{{ udphop_install_url }}"
+    dest: "{{ udphop_archive_path }}"
+    checksum: "{{ udphop_install_checksum or omit }}"
+    owner: root
+    group: root
+    mode: '0644'
+
+- name: Extract release
+  ansible.builtin.unarchive:
+    src: "{{ udphop_archive_path }}"
+    dest: "{{ udphop_extract_path }}"
+    include: [udphop]
+    remote_src: true
+    owner: root
+    group: root
+    mode: '0755'
+
+- name: Install udphop binary
+  ansible.builtin.copy:
+    src: "{{ udphop_extract_path }}/udphop"
+    dest: "{{ udphop_binary_path }}"
+    remote_src: true
+    owner: root
+    group: root
+    mode: '0755'
+  register: udphop_binary_result

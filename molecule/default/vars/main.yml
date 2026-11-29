@@ -1,0 +1,43 @@
+---
+# Both routes terminate at the echo service on 19010. The client ports differ
+# from the echo port so a successful reply must traverse udphop.
+udphop_configs:
+  server:
+    mode: server
+    listen_on: 127.0.0.1
+    listen_port: 19100
+    destination_address: 127.0.0.1
+    destination_port: 19010
+    encryption_algorithm: AES-GCM
+    encryption_password: molecule-server-password
+  direct:
+    mode: client
+    listen_on: 127.0.0.1
+    listen_port: 19001
+    destination_address: 127.0.0.1
+    destination_port: 19100
+    dport_refresh: 0
+    encryption_algorithm: AES-GCM
+    encryption_password: molecule-server-password
+  relay:
+    mode: relay
+    listener:
+      listen_on: 127.0.0.1
+      listen_port: 19101
+      encryption_algorithm: AES-GCM
+      encryption_password: molecule-relay-password
+    forwarder:
+      destination_address: 127.0.0.1
+      destination_port: 19100
+      dport_refresh: 0
+      encryption_algorithm: AES-GCM
+      encryption_password: molecule-server-password
+  via-relay:
+    mode: client
+    listen_on: 127.0.0.1
+    listen_port: 19002
+    destination_address: 127.0.0.1
+    destination_port: 19101
+    dport_refresh: 0
+    encryption_algorithm: AES-GCM
+    encryption_password: molecule-relay-password

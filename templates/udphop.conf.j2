@@ -1,0 +1,10 @@
+{% for key, value in item.value.items() if value is not mapping %}
+{{ key }}={{ (value | string | lower) if value is boolean else value }}
+{% endfor %}
+{% for section, options in item.value.items() if options is mapping %}
+
+[{{ section }}]
+{% for key, value in options.items() %}
+{{ key }}={{ (value | string | lower) if value is boolean else value }}
+{% endfor %}
+{% endfor %}

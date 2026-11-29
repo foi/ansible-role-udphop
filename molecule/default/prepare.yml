@@ -1,0 +1,26 @@
+---
+- name: Prepare UDP echo target
+  hosts: all
+  tasks:
+    - name: Install UDP echo script
+      ansible.builtin.copy:
+        src: files/udp_echo.py
+        dest: /usr/local/bin/udphop-test-echo.py
+        mode: '0644'
+
+    - name: Install UDP echo unit
+      ansible.builtin.copy:
+        dest: /etc/systemd/system/udphop-test-echo.service
+        mode: '0644'
+        content: |
+          [Unit]
+          Description=UDP echo target for udphop integration tests
+          [Service]
+          ExecStart=/usr/bin/python3 /usr/local/bin/udphop-test-echo.py
+          Restart=always
+
+    - name: Start UDP echo target
+      ansible.builtin.systemd_service:
+        name: udphop-test-echo.service
+        state: started
+        daemon_reload: true

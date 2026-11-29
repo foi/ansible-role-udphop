@@ -1,0 +1,45 @@
+# code: language=ansible
+# vim: set filetype=yaml.ansible :
+---
+- name: Create config directory
+  ansible.builtin.file:
+    path: "{{ udphop_config_path }}"
+    state: directory
+    owner: root
+    group: "{{ udphop_group }}"
+    mode: '0750'
+
+- name: Write instance configs
+  ansible.builtin.template:
+    src: udphop.conf.j2
+    dest: "{{ udphop_config_path }}/{{ item.key }}.conf"
+    owner: root
+    group: "{{ udphop_group }}"
+    mode: '0640'
+  loop: "{{ udphop_configs | dict2items }}"
+  register: udphop_config_results
+
+- name: Render systemd template unit
+  ansible.builtin.template:
+    src: udphop@.service.j2
+    dest: /etc/systemd/system/udphop@.service
+    owner: root
+    group: root
+    mode: '0644'
+  register: udphop_unit_result
+  notify: Reload udphop systemd units
+
+- name: Apply systemd unit changes before starting instances
+  ansible.builtin.meta: flush_handlers
+
+- name: Enable and apply udphop instances
+  ansible.builtin.systemd_service:
+    name: "udphop@{{ item }}.service"
+    enabled: true
+    state: >-
+      {{ 'restarted' if (
+          (udphop_binary_result | default({})).get('changed', false) or
+          udphop_unit_result.changed or
+          item in (udphop_config_results.results | selectattr('changed') | map(attribute='item.key') | list)
+         ) else 'started' }}
+  loop: "{{ udphop_configs.keys() | list }}"

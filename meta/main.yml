@@ -1,0 +1,22 @@
+# code: language=ansible
+# vim: set filetype=yaml.ansible :
+---
+galaxy_info:
+  role_name: udphop
+  namespace: foi
+  author: foi
+  description: Deploy udphop with named systemd instances
+  license: MIT
+  min_ansible_version: '2.16'
+  platforms:
+    - name: Debian
+      versions: [all]
+    - name: Ubuntu
+      versions: [all]
+    - name: Fedora
+      versions: [all]
+  galaxy_tags:
+    - udphop
+    - udp
+    - tunnel
+dependencies: []

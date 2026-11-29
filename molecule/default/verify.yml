@@ -1,0 +1,40 @@
+---
+- name: Verify udphop
+  hosts: all
+  gather_facts: false
+  vars_files:
+    - vars/main.yml
+  tasks:
+    - name: Check instance autostart and running state
+      ansible.builtin.command:
+        argv: [systemctl, "{{ item.0 }}", "udphop@{{ item.1 }}.service"]
+      loop: "{{ ['is-active', 'is-enabled'] | product(udphop_configs.keys() | list) | list }}"
+      changed_when: false
+
+    - name: Verify UDP round trip through each route
+      block:
+        - name: Send and receive binary UDP datagrams
+          ansible.builtin.script:
+            cmd: "files/verify_udp.py {{ item }}"
+            executable: /usr/bin/python3
+          loop: [19001, 19002]
+          changed_when: false
+          register: udphop_test_udp
+          until: udphop_test_udp is succeeded
+          retries: 3
+          delay: 2
+      rescue:
+        - name: Read service logs on failure
+          ansible.builtin.command:
+            argv:
+              - journalctl
+              - --no-pager
+              - --lines=100
+              - --unit=udphop@*
+              - --unit=udphop-test-echo
+          changed_when: false
+          register: udphop_test_logs
+
+        - name: Report UDP test failure with logs
+          ansible.builtin.fail:
+            msg: "{{ udphop_test_logs.stdout }}"

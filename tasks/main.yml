@@ -1,0 +1,19 @@
+# code: language=ansible
+# vim: set filetype=yaml.ansible :
+---
+- name: Validate
+  tags:
+    - udphop-install
+    - udphop-configure
+  ansible.builtin.import_tasks: validate.yml
+
+- name: Install
+  tags:
+    - udphop-install
+  ansible.builtin.import_tasks: install.yml
+
+- name: Configure
+  tags:
+    - udphop-install
+    - udphop-configure
+  ansible.builtin.import_tasks: configure.yml

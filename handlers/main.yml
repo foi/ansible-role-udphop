@@ -1,0 +1,6 @@
+# code: language=ansible
+# vim: set filetype=yaml.ansible :
+---
+- name: Reload udphop systemd units
+  ansible.builtin.systemd_service:
+    daemon_reload: true

@@ -1,0 +1,59 @@
+---
+name: CI
+"on": [push, pull_request]
+jobs:
+  lint:
+    name: Lint
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the codebase
+        uses: actions/checkout@v6
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+      - name: Install lint dependencies
+        run: pip install ansible-lint
+      - name: Lint role
+        run: ansible-lint
+
+  molecule:
+    name: Molecule (${{ matrix.os }}, Python ${{ matrix.python }}, Ansible ${{ matrix.ansible }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [debian13, ubuntu2404]
+        python: ['3.12', '3.13', '3.14', '3.15']
+        ansible: ['12', '13', '14', '15']
+        # Control-node Python versions supported by each ansible-core release.
+        exclude:
+          - python: '3.14'
+            ansible: '12'
+          - python: '3.15'
+            ansible: '12'
+          - python: '3.15'
+            ansible: '13'
+          - python: '3.15'
+            ansible: '14'
+          - python: '3.12'
+            ansible: '15'
+    env:
+      ANSIBLE_FORCE_COLOR: '1'
+      PY_COLORS: '1'
+      MOLECULE_OS: ${{ matrix.os }}
+      ANSIBLE_VERSION: ${{ matrix.ansible }}
+    steps:
+      - name: Check out the codebase
+        uses: actions/checkout@v6
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Install test dependencies
+        run: python -m pip install -r requirements.in "ansible==${ANSIBLE_VERSION}.*"
+      - name: Show Ansible version
+        run: ansible --version
+      - name: Run Molecule tests
+        run: molecule test
